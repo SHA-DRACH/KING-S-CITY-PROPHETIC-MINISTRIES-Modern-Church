@@ -18,7 +18,7 @@ CREATE DATABASE IF NOT EXISTS kings_city CHARACTER SET utf8mb4 COLLATE utf8mb4_u
 USE kings_city;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS photo_albums, rate_limits, password_resets, activity_logs, contact_messages, social_links, church_settings,
+DROP TABLE IF EXISTS members, member_links, photo_albums, rate_limits, password_resets, activity_logs, contact_messages, social_links, church_settings,
   service_times, hero_videos, media, pastor_profiles, leaders, giving_transactions, giving_methods, giving_categories,
   testimonies, prayer_requests, gallery, gallery_categories, pages, announcements, events, event_categories,
   sermons, sermon_categories, department_users, departments, user_permissions, users, role_permissions,
@@ -512,6 +512,66 @@ CREATE TABLE rate_limits (
   INDEX idx_rl (rl_key, created_at)
 ) ENGINE=InnoDB;
 
+-- ---------------------------------------------------------------------
+--  MEMBERSHIP
+-- ---------------------------------------------------------------------
+CREATE TABLE member_links (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  token       CHAR(40) NOT NULL UNIQUE COMMENT 'Secret part of the shared URL',
+  staff_name  VARCHAR(120) NOT NULL COMMENT 'Who the link was given to; recorded on every member they add',
+  expires_at  DATE NULL COMMENT 'Last valid day; NULL = no expiry',
+  max_members INT UNSIGNED NULL COMMENT 'NULL = unlimited',
+  status      ENUM('active','disabled') NOT NULL DEFAULT 'active',
+  created_by  INT UNSIGNED NULL,
+  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE members (
+  id                     INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  member_no              VARCHAR(20) NULL UNIQUE COMMENT 'Membership ID, e.g. KCPM-0001',
+  photo                  VARCHAR(255) NULL,
+  first_name             VARCHAR(80) NOT NULL,
+  middle_name            VARCHAR(80) NULL,
+  last_name              VARCHAR(80) NOT NULL,
+  gender                 ENUM('male','female') NOT NULL,
+  date_of_birth          DATE NULL,
+  marital_status         ENUM('single','married','widowed','divorced','separated') NULL,
+  nationality            VARCHAR(80) NULL,
+  occupation             VARCHAR(120) NULL,
+  phone                  VARCHAR(40) NOT NULL,
+  alt_phone              VARCHAR(40) NULL,
+  email                  VARCHAR(190) NULL,
+  address                VARCHAR(255) NOT NULL,
+  city                   VARCHAR(120) NULL,
+  emergency_name         VARCHAR(120) NULL,
+  emergency_relationship VARCHAR(80) NULL,
+  emergency_phone        VARCHAR(40) NULL,
+  department_id          INT UNSIGNED NULL,
+  parent_id              INT UNSIGNED NULL COMMENT 'Parent or guardian who is also a member',
+  parent2_id             INT UNSIGNED NULL COMMENT 'Second parent, optional',
+  date_joined            DATE NULL,
+  previous_church        VARCHAR(160) NULL,
+  is_born_again          TINYINT(1) NOT NULL DEFAULT 0,
+  is_baptized            TINYINT(1) NOT NULL DEFAULT 0,
+  baptism_date           DATE NULL,
+  status                 ENUM('active','inactive','transferred','deceased') NOT NULL DEFAULT 'active',
+  notes                  TEXT NULL COMMENT 'Internal, staff only',
+  registered_by          VARCHAR(160) NULL COMMENT 'Name of the staff member who added this record',
+  link_id                INT UNSIGNED NULL COMMENT 'Registration link used, if any',
+  created_by             INT UNSIGNED NULL,
+  created_at             TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at             TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (department_id) REFERENCES departments(id) ON DELETE SET NULL,
+  FOREIGN KEY (parent_id) REFERENCES members(id) ON DELETE SET NULL,
+  FOREIGN KEY (parent2_id) REFERENCES members(id) ON DELETE SET NULL,
+  FOREIGN KEY (link_id) REFERENCES member_links(id) ON DELETE SET NULL,
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_members_name (last_name, first_name),
+  INDEX idx_members_status (status)
+) ENGINE=InnoDB;
+
 -- =====================================================================
 --  SEED: ROLES & PERMISSIONS
 -- =====================================================================
@@ -546,6 +606,9 @@ INSERT INTO permissions (name, label, module, is_critical) VALUES
  ('pages.view','View Pages','Pages',0),('pages.edit','Edit Pages & Leadership','Pages',0),
  ('pastor.view','View Pastor Profile','Pastor',0),('pastor.edit','Edit Pastor Profile & Message','Pastor',0),
  ('messages.view','View Contact Messages','Messages',0),('messages.delete','Delete Contact Messages','Messages',0),
+ ('members.view','View & Search Members','Members',0),('members.create','Register Members','Members',0),
+ ('members.edit','Edit Members','Members',0),('members.delete','Delete Members','Members',0),
+ ('members.share','Create & Share Registration Links','Members',0),
  ('website_settings.view','View Website Settings','Website',0),('website_settings.edit','Edit Website Settings','Website',0),
  ('hero_video.view','View Hero Videos','Website',0),('hero_video.upload','Upload / Activate Hero Videos','Website',0),('hero_video.delete','Delete Hero Videos','Website',0),
  ('system_settings.edit','Edit System & Security Settings','System',1),
@@ -559,7 +622,7 @@ INSERT INTO role_permissions (role_id, permission_id)
  SELECT 3, id FROM permissions WHERE name IN (
   'dashboard.view','statistics.view','pastor.view','pastor.edit','sermons.view','sermons.create','sermons.edit','sermons.publish',
   'events.view','announcements.view','announcements.create','announcements.edit','announcements.publish',
-  'prayer_requests.view','prayer_requests.update','testimonies.view','testimonies.approve','gallery.view','departments.view','departments.all_access','media.view','media.upload');
+  'prayer_requests.view','prayer_requests.update','testimonies.view','testimonies.approve','gallery.view','departments.view','departments.all_access','media.view','media.upload','members.view');
 
 INSERT INTO role_permissions (role_id, permission_id)
  SELECT 4, id FROM permissions WHERE name IN (
@@ -572,7 +635,7 @@ INSERT INTO role_permissions (role_id, permission_id)
  SELECT 5, id FROM permissions WHERE name IN (
   'dashboard.view','sermons.view','sermons.create','sermons.edit','events.view','events.create','events.edit',
   'gallery.view','gallery.upload','gallery.edit','announcements.view','announcements.create','announcements.edit',
-  'prayer_requests.view','media.view','media.upload','departments.all_access','messages.view');
+  'prayer_requests.view','media.view','media.upload','departments.all_access','messages.view','members.view','members.create','members.edit');
 
 INSERT INTO role_permissions (role_id, permission_id)
  SELECT 6, id FROM permissions WHERE name IN (

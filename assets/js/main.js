@@ -137,6 +137,17 @@
   /* ---------- AJAX public forms (prayer, testimony, giving, contact) ---------- */
   function initPublicForms() {
     $$('form[data-public-form]').forEach(form => {
+      // Preview a chosen photo; clear it again when the form resets
+      form.addEventListener('change', ev => {
+        const box = ev.target.type === 'file' && ev.target.closest('[data-file-field]')?.querySelector('.file-preview');
+        const file = box && ev.target.files[0];
+        if (!file || !file.type.startsWith('image/')) { return; }
+        const img = document.createElement('img');
+        img.alt = 'Selected photo'; img.src = URL.createObjectURL(file);
+        img.onload = () => URL.revokeObjectURL(img.src);
+        box.replaceChildren(img);
+      });
+      form.addEventListener('reset', () => $$('.file-preview', form).forEach(b => b.replaceChildren()));
       form.addEventListener('submit', async (ev) => {
         ev.preventDefault();
         clearErrors(form);
@@ -155,6 +166,12 @@
           if (data.ok) {
             if (data.redirect && !data.reset) { window.location.href = data.redirect; return; }
             form.reset();
+            const child = $('[data-add-child]', form);
+            if (child && data.family_no) {
+              child.hidden = false;
+              child.textContent = 'Add a child under ' + data.family_no;
+              child.onclick = () => { form.elements.parent_no.value = data.family_no; form.elements.first_name.focus(); };
+            }
             const success = $('.form-success', form);
             if (success) {
               $('[data-success-text]', success).textContent = data.message;

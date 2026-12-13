@@ -667,3 +667,7 @@ main, .site-footer { overflow-x: clip; }
   [data-aos] { opacity: 1 !important; transform: none !important; }
   .hero-video { display: none; }
 }
+
+/* ---------- Member registration form ---------- */
+.form-section { font-family: var(--font-head); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-dark); font-weight: 700; padding-top: 14px; border-top: 1px dashed var(--border); }
+.file-preview img { width: 130px; height: 130px; object-fit: cover; border-radius: 50%; border: 3px solid var(--gold); margin-bottom: 10px; }

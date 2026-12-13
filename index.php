@@ -9,7 +9,6 @@ $pastor = Pastor::primary();
 $ministries = Department::publicList();
 $testimonies = Testimony::published(6);
 $gallery = Gallery::published(null, 6);
-$mission = Page::many(['mission'])['mission'] ?? null;
 
 $shortName = setting('church_short_name', "King's City");
 $restName = trim(str_ireplace($shortName, '', setting('church_name')));
@@ -73,9 +72,6 @@ require __DIR__ . '/includes/header.php';
         <span class="eyebrow">Welcome Home</span>
         <h2 class="display-title"><?= e(setting('welcome_title')) ?></h2>
         <p class="lead-text"><?= e(setting('welcome_text')) ?></p>
-        <?php if ($mission): ?>
-          <div class="mission-box"><i class="fa-solid fa-dove" aria-hidden="true"></i><div><strong>Our Mission</strong><?= sanitize_html($mission['content']) ?></div></div>
-        <?php endif; ?>
         <div class="d-flex flex-wrap gap-3 mt-4">
           <a class="btn btn-navy" href="<?= e(url('about.php')) ?>">Learn More About Us</a>
           <a class="btn btn-link-gold" href="<?= e(url('about.php#faith')) ?>">What We Believe <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
@@ -84,6 +80,9 @@ require __DIR__ . '/includes/header.php';
     </div>
   </div>
 </section>
+
+<!-- ================= VISION, MISSION, MOTTO ================= -->
+<?= vision_mission_motto() ?>
 
 <!-- ================= QUICK ACTIONS ================= -->
 <section class="quick-actions" aria-label="Get connected">

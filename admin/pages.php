@@ -1,14 +1,14 @@
 <?php
 require __DIR__ . '/partials/init.php';
 
-$publicLinks = ['our-story' => 'about.php', 'vision' => 'about.php', 'mission' => 'about.php', 'statement-of-faith' => 'about.php#faith', 'values' => 'about.php', 'privacy-policy' => 'privacy.php', 'terms-of-use' => 'terms.php'];
+$publicLinks = ['our-story' => 'about.php', 'vision' => 'about.php#vision', 'mission' => 'about.php#vision', 'statement-of-faith' => 'about.php#faith', 'values' => 'about.php', 'privacy-policy' => 'privacy.php', 'terms-of-use' => 'terms.php'];
 
 (new CrudController([
     'table'    => 'pages',
     'title'    => 'Pages',
     'singular' => 'Page',
     'icon'     => 'fa-file-lines',
-    'intro'    => 'Editable content blocks for the About page (story, vision, mission, faith, values) and legal pages.',
+    'intro'    => 'Editable content blocks for the About page (story, vision, mission, faith, values) and legal pages. Vision and mission also show on the homepage. The motto is under Church Information.',
     'perms'    => ['view' => 'pages.view', 'create' => false, 'edit' => 'pages.edit', 'delete' => false],
     'search'   => ['t.title', 't.content'],
     'order'    => 't.id',

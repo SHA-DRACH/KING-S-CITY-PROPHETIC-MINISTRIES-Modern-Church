@@ -363,3 +363,15 @@ button.matrix-cell:hover { border-color: var(--gold); transform: scale(1.08); }
   .sticky-actions .btn { flex: 1; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+/* ---------- Members ---------- */
+.topbar-search { flex: 0 1 300px; }
+.member-photo { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; display: inline-grid; place-items: center; background: var(--navy); color: var(--gold); font-weight: 700; font-size: .85rem; }
+.member-photo.lg { width: 150px; height: 150px; font-size: 2.6rem; border: 4px solid var(--gold); }
+.child-results { display: flex; flex-wrap: wrap; gap: 8px; max-height: 190px; overflow-y: auto; margin-top: 10px; }
+.child-results .check-pill[hidden] { display: none; }
+.check-pill:has(input:disabled) { opacity: .6; cursor: not-allowed; }
+.member-child { padding-left: 18px; border-left: 3px solid var(--gold); }
+.member-link { display: flex; gap: 4px; align-items: center; min-width: 240px; }
+.member-link input { font-size: .78rem; }
+@media print { .sidebar, .topbar, .admin-footer, .no-print { display: none !important; } .admin-main { margin: 0; } }

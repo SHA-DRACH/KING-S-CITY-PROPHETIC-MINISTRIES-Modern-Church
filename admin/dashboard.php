@@ -27,6 +27,10 @@ if (can('prayer_requests.view')) {
 if (can('departments.view')) {
     $cards[] = ['Departments', $scoped ? count($myDepts) : DB::value("SELECT COUNT(*) FROM departments WHERE status = 'active'"), 'fa-sitemap', 'navy', 'admin/departments.php', $scoped ? 'Assigned to you' : 'Active ministries'];
 }
+if (can('members.view')) {
+    $memberScope = $scoped ? " AND department_id IN ($deptIn)" : '';
+    $cards[] = ['Members', DB::value("SELECT COUNT(*) FROM members WHERE status = 'active'$memberScope"), 'fa-address-book', 'teal', 'admin/members.php', DB::value("SELECT COUNT(*) FROM members WHERE created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')$memberScope") . ' added this month'];
+}
 if (can('users.view')) {
     $cards[] = ['Users', DB::value('SELECT COUNT(*) FROM users'), 'fa-users', 'teal', 'admin/users.php', DB::value("SELECT COUNT(*) FROM users WHERE status = 'active'") . ' active'];
 }
@@ -44,6 +48,7 @@ if (can('testimonies.view')) {
 $quick = array_filter([
     can('sermons.create') ? ['Upload Sermon', 'fa-cloud-arrow-up', 'admin/sermons.php?new=1', 'blue'] : null,
     can('events.create') ? ['Create Event', 'fa-calendar-plus', 'admin/events.php?new=1', 'green'] : null,
+    can('members.create') ? ['Register Member', 'fa-address-card', 'admin/members.php?new=1', 'gold'] : null,
     can('announcements.create') ? ['New Announcement', 'fa-bullhorn', 'admin/announcements.php?new=1', 'red'] : null,
     can('gallery.upload') ? ['Upload Photos', 'fa-images', 'admin/gallery.php?new=1', 'pink'] : null,
     can('pastor.edit') ? ['Pastor\'s Message', 'fa-feather-pointed', 'admin/pastor.php', 'gold'] : null,

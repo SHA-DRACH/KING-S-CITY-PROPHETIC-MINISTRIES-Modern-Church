@@ -9,7 +9,7 @@ final class Image
      * Create a thumbnail for an uploaded image.
      * @return array{thumb: ?string, width: ?int, height: ?int}
      */
-    public static function thumbnail(string $relative, int $maxEdge = 720): array
+    public static function thumbnail(string $relative, int $maxEdge = 720, string $subdir = 'gallery/thumbs'): array
     {
         $src = APP_ROOT . '/' . $relative;
         $info = @getimagesize($src);
@@ -46,7 +46,7 @@ final class Image
         imagefill($thumb, 0, 0, imagecolorallocate($thumb, 255, 255, 255)); // flatten PNG transparency
         imagecopyresampled($thumb, $img, 0, 0, 0, 0, $tw, $th, $w, $h);
 
-        $dir = UPLOAD_DIR . '/gallery/thumbs';
+        $dir = UPLOAD_DIR . '/' . $subdir;
         if (!is_dir($dir)) {
             mkdir($dir, 0755, true);
         }
@@ -55,6 +55,6 @@ final class Image
         imagedestroy($thumb);
         imagedestroy($img);
 
-        return ['thumb' => "uploads/gallery/thumbs/$name", 'width' => min($w, 65535), 'height' => min($h, 65535)];
+        return ['thumb' => "uploads/$subdir/$name", 'width' => min($w, 65535), 'height' => min($h, 65535)];
     }
 }

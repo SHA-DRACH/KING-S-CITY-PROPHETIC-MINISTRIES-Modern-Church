@@ -66,6 +66,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !defined('SKIP_CSRF')) {
     verify_csrf();
 }
 
+// Validate the sign-in now: an expired session is reset here, which must happen before any output.
+current_user();
+
 // Maintenance mode hides the public site from visitors (staff can still sign in).
 if (!defined('ADMIN_AREA') && PHP_SAPI !== 'cli' && setting('maintenance_mode') === '1' && !current_user()) {
     render_error_page(503, 'Under Maintenance', 'Our website is being updated. Please check back soon. God bless you!');

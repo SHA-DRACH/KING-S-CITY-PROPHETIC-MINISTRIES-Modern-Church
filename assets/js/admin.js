@@ -42,6 +42,28 @@
     });
   }
 
+  /** Clipboard API needs HTTPS or localhost; fall back for plain http:// addresses. */
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall through */ }
+    const t = document.createElement('textarea');
+    t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    const ok = document.execCommand('copy');
+    t.remove();
+    return ok;
+  }
+
+  /** Show a newly chosen image before it is uploaded. */
+  function previewImage(input) {
+    const box = input.type === 'file' && input.closest('[data-file-field]')?.querySelector('.file-preview');
+    const file = box && input.files[0];
+    if (!file || !file.type.startsWith('image/')) { return; }
+    const img = document.createElement('img');
+    img.alt = 'Selected photo'; img.src = URL.createObjectURL(file);
+    img.onload = () => URL.revokeObjectURL(img.src);
+    box.replaceChildren(img);
+  }
+
   /* ---------- HTTP ---------- */
   async function postForm(url, formData, onProgress) {
     if (!formData.has('_token')) { formData.append('_token', csrf()); }
@@ -160,6 +182,7 @@
     $$('[data-sidebar-close]').forEach(el => el.addEventListener('click', () => setSidebar(false)));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { setSidebar(false); } });
 
+    initChildPicker(); // before initCrud, which may open the form straight away
     initCrud();
     initAjaxForms();
     initPostActions();
@@ -167,9 +190,88 @@
     initCharts();
     initGallery();
 
-    $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast('Copied to clipboard.', 'info'); } catch (e) { /* ignore */ } }));
+    // Delegated, so buttons keep working after a table refresh
+    document.addEventListener('click', async e => { const b = e.target.closest('[data-copy]'); if (b) { toast(...(await copyText(b.dataset.copy) ? ['Copied to clipboard.', 'info'] : ['Could not copy. Please copy it by hand.', 'error'])); } });
+    document.addEventListener('change', e => previewImage(e.target));
     $$('[data-copy-target]').forEach(b => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText($(b.dataset.copyTarget).value); toast('Copied.', 'info'); } catch (e) { /* ignore */ } }));
   });
+
+  /* ---------- Member form: pick a parent's children from a department ---------- */
+  function initChildPicker() {
+    const box = $('[data-child-picker]');
+    const form = box && box.closest('form');
+    if (!form) { return; }
+    const selected = $('[data-child-selected]', box), results = $('[data-child-results]', box);
+    const dept = $('select', box), filter = $('[data-child-filter]', box);
+    let parent = '', request = 0;
+
+    const load = async (params) => {
+      const url = new URL(box.dataset.childPicker);
+      Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+      const data = await (await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })).json();
+      if (!data.ok) { throw new Error(data.message); }
+      return data.members;
+    };
+    const hidden = (name, value) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = name; i.value = value; return i; };
+    const isSelected = id => !!selected.querySelector(`input[name="children[]"][value="${id}"]`);
+    const pill = (m, checked, attrs = {}) => {
+      const label = document.createElement('label');
+      label.className = 'check-pill';
+      const input = Object.assign(document.createElement('input'), { type: 'checkbox', checked, value: m.id }, attrs);
+      const info = document.createElement('small');
+      info.className = 'text-muted'; info.textContent = m.info + (m.full ? ' · already has two parents' : '');
+      label.append(input, m.name + ' ', info);
+      return label;
+    };
+    const add = m => selected.append(pill(m, true, { name: 'children[]' }));
+
+    // Unticking a chosen child removes it; ticking one in the list adds it
+    selected.addEventListener('change', e => {
+      const again = results.querySelector(`input[value="${e.target.value}"]`);
+      if (again) { again.checked = false; }
+      e.target.closest('label').remove();
+    });
+    const showDepartment = async () => {
+      const mine = ++request;
+      results.replaceChildren(); filter.value = ''; filter.hidden = true;
+      if (dept.value === '') { return; }
+      results.textContent = 'Loading…';
+      try {
+        const members = await load({ department_id: dept.value, parent: parent || 0 });
+        if (mine !== request) { return; }
+        results.replaceChildren(...members.map(m => {
+          const label = pill(m, isSelected(m.id), { disabled: m.full });
+          label.firstChild.addEventListener('change', e => {
+            if (e.target.checked) { add(m); } else { selected.querySelector(`input[name="children[]"][value="${m.id}"]`)?.closest('label').remove(); }
+          });
+          return label;
+        }));
+        filter.hidden = !members.length;
+        if (!members.length) { results.textContent = 'No members in this department yet.'; }
+      } catch (e) {
+        if (mine === request) { results.textContent = 'Could not load this department. Please try again.'; }
+      }
+    };
+    dept.addEventListener('change', showDepartment);
+    filter.addEventListener('input', () => {
+      const q = filter.value.trim().toLowerCase();
+      $$('label', results).forEach(l => { l.hidden = !l.textContent.toLowerCase().includes(q); });
+    });
+    filter.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); } });
+
+    form.addEventListener('crud:open', async e => {
+      parent = e.detail.id;
+      selected.replaceChildren();
+      showDepartment();
+      if (!parent) { return; }
+      const opened = parent;
+      try {
+        const members = await load({ parent });
+        // "children_before" tells the server what was linked, so only an untick can remove a child
+        if (opened === parent) { members.forEach(m => { if (!isSelected(m.id)) { add(m); } selected.append(hidden('children_before[]', m.id)); }); }
+      } catch (err) { toast('Could not load this member\'s children.', 'error'); }
+    });
+  }
 
   /* ---------- Generic CRUD (CrudController pages) ---------- */
   function initCrud() {
@@ -188,6 +290,7 @@
       form.reset(); clearErrors(form); resetPreviews();
       form.elements.id.value = '';
       $('#crudModalTitle').textContent = 'Add ' + singular;
+      form.dispatchEvent(new CustomEvent('crud:open', { detail: { id: '' } }));
       modal.show();
     };
 
@@ -229,6 +332,7 @@
             form.querySelector(`[data-remove-for="${name}"]`)?.classList.remove('d-none');
           });
           $('#crudModalTitle').textContent = 'Edit ' + singular;
+          form.dispatchEvent(new CustomEvent('crud:open', { detail: { id: rec.id } }));
           modal.show();
         } catch (err) {
           toast('Could not load the record.', 'error');

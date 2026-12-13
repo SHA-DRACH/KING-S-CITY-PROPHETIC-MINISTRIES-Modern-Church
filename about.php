@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/includes/bootstrap.php';
 
-$blocks = Page::many(['our-story', 'vision', 'mission', 'statement-of-faith', 'values']);
+$blocks = Page::many(['our-story', 'statement-of-faith', 'values']);
 $leaders = DB::all('SELECT * FROM leaders WHERE is_active = 1 ORDER BY sort_order, name');
 $mapQuery = rawurlencode(setting('map_query', church_address_line()));
 
@@ -28,18 +28,7 @@ echo page_banner('About Us', setting('church_tagline') . ' · ' . setting('city'
   </div>
 </section>
 
-<section class="section bg-navy">
-  <div class="container">
-    <div class="row g-4">
-      <?php foreach ([['vision', 'fa-eye', 'Our Vision'], ['mission', 'fa-bullseye', 'Our Mission']] as $i => [$slug, $icon, $label]): ?>
-        <div class="col-md-6" data-aos="<?= $i ? 'fade-left' : 'fade-right' ?>">
-          <div class="vm-card h-100"><span class="vm-icon"><i class="fa-solid <?= $icon ?>" aria-hidden="true"></i></span>
-            <h2><?= e($label) ?></h2><div class="rich-text"><?= sanitize_html($blocks[$slug]['content'] ?? '') ?></div></div>
-        </div>
-      <?php endforeach; ?>
-    </div>
-  </div>
-</section>
+<?= vision_mission_motto() ?>
 
 <section class="section" id="faith">
   <div class="container">

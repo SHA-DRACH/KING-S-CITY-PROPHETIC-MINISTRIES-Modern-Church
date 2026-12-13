@@ -20,6 +20,7 @@ function admin_nav(): array
             ['categories', 'Categories', 'fa-tags', 'admin/categories.php', ['sermons.edit', 'events.edit', 'gallery.edit']],
         ],
         'Ministry' => [
+            ['members', 'Members', 'fa-address-book', 'admin/members.php', 'members.view'],
             ['departments', 'Departments', 'fa-sitemap', 'admin/departments.php', 'departments.view'],
             ['prayer_requests', 'Prayer Requests', 'fa-hands-praying', 'admin/prayer_requests.php', 'prayer_requests.view'],
             ['testimonies', 'Testimonies', 'fa-heart', 'admin/testimonies.php', 'testimonies.view'],
@@ -102,6 +103,11 @@ function admin_header(string $title, string $active = '', array $opts = []): voi
   <header class="topbar">
     <button class="btn-icon d-lg-none" type="button" data-sidebar-toggle aria-controls="sidebar" aria-expanded="false" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
     <div class="topbar-title"><?= e($title) ?></div>
+    <?php if (can('members.view')): ?>
+    <form class="topbar-search input-icon d-none d-md-block" method="get" action="<?= e(url('admin/members.php')) ?>" role="search">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" name="q" class="form-control" placeholder="Find member by ID or name…" aria-label="Find member by ID or name">
+    </form>
+    <?php endif; ?>
     <div class="topbar-actions">
       <a class="btn btn-sm btn-outline-navy d-none d-sm-inline-flex" href="<?= e(url()) ?>" target="_blank" rel="noopener"><i class="fa-solid fa-globe"></i> View Website</a>
       <?php if ($newPrayers): ?>

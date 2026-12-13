@@ -29,7 +29,7 @@ function status_badge(string $status): string
         'published' => 'success', 'active' => 'success', 'confirmed' => 'success', 'answered' => 'success', 'approved' => 'info',
         'draft' => 'secondary', 'inactive' => 'secondary', 'closed' => 'secondary', 'disabled' => 'danger',
         'pending' => 'warning', 'new' => 'warning', 'assigned' => 'info', 'in_prayer' => 'primary',
-        'cancelled' => 'danger', 'rejected' => 'danger', 'failed' => 'danger', 'refunded' => 'dark',
+        'expired' => 'secondary', 'full' => 'info', 'cancelled' => 'danger', 'rejected' => 'danger', 'failed' => 'danger', 'refunded' => 'dark',
         '1' => 'success', '0' => 'secondary',
     ];
     $labels = ['1' => 'Published', '0' => 'Hidden', 'in_prayer' => 'In Prayer'];
@@ -47,6 +47,12 @@ function empty_state(string $icon, string $title, string $text = ''): string
 function form_field(string $name, array $f, mixed $value = null): string
 {
     $type = $f['type'] ?? 'text';
+    if ($type === 'heading') {
+        return '<div class="col-12"><div class="form-section mb-0">' . e($f['label']) . '</div></div>';
+    }
+    if ($type === 'custom') { // the page handles its own markup and saving
+        return ($f['render'])();
+    }
     $label = $f['label'] ?? ucfirst(str_replace('_', ' ', $name));
     $col = $f['col'] ?? 12;
     $req = !empty($f['required']);
@@ -54,6 +60,11 @@ function form_field(string $name, array $f, mixed $value = null): string
     $attrs = ' id="' . e($id) . '" name="' . e($name) . '"' . ($req ? ' required' : '') . (isset($f['max']) ? ' maxlength="' . (int) $f['max'] . '"' : '')
         . (isset($f['placeholder']) ? ' placeholder="' . e($f['placeholder']) . '"' : '');
     $val = $value ?? ($f['default'] ?? '');
+    $list = '';
+    if (isset($f['datalist'])) { // type-to-search suggestions
+        $attrs .= ' list="' . e($id) . '_list" autocomplete="off"';
+        $list = '<datalist id="' . e($id) . '_list">' . implode('', array_map(fn($o) => '<option value="' . e($o) . '"></option>', ($f['datalist'])())) . '</datalist>';
+    }
     $help = isset($f['help']) ? '<div class="form-text">' . e($f['help']) . '</div>' : '';
     $labelHtml = '<label class="form-label" for="' . e($id) . '">' . e($label) . ($req ? ' <span class="text-danger" aria-hidden="true">*</span>' : '') . '</label>';
     $feedback = '<div class="invalid-feedback" data-error-for="' . e($name) . '"></div>';
@@ -78,7 +89,7 @@ function form_field(string $name, array $f, mixed $value = null): string
             . '<label class="form-check small mt-1 d-none" data-remove-for="' . e($name) . '"><input type="checkbox" class="form-check-input" name="remove_' . e($name) . '" value="1"> Remove current file</label>'
             . '<div class="form-text">Max ' . Upload::maxMb($f['upload']) . ' MB · ' . e(strtoupper(implode(', ', array_keys(UPLOAD_RULES[$f['upload']]['types'])))) . '</div></div>',
         'static' => '<div class="form-control-plaintext static-field" data-static="' . e($name) . '"></div>',
-        default => '<input type="' . e($type) . '" class="form-control" value="' . e($val) . '"' . $attrs . ($type === 'number' ? ' step="' . e($f['step'] ?? 'any') . '"' : '') . '>',
+        default => '<input type="' . e($type) . '" class="form-control" value="' . e($val) . '"' . $attrs . ($type === 'number' ? ' step="' . e($f['step'] ?? 'any') . '"' : '') . '>' . $list,
     };
 
     if ($type === 'checkbox') {
@@ -136,6 +147,30 @@ function page_banner(string $title, string $subtitle = '', string $image = 'asse
     return '<section class="page-banner' . ($video ? ' has-video' : '') . '" style="--banner:url(\'' . e(media_url($image)) . '\')">' . $video . '<div class="container">'
         . '<h1 data-aos="fade-up">' . e($title) . '</h1>' . ($subtitle ? '<p data-aos="fade-up" data-aos-delay="100">' . e($subtitle) . '</p>' : '')
         . '<div data-aos="fade-up" data-aos-delay="150">' . $crumbHtml . '</div></div></section>';
+}
+
+/**
+ * "Vision · Mission · Motto" section. Vision and mission come from Admin → Pages, the motto
+ * from Admin → Church Information. An empty one is left out; all empty hides the section.
+ */
+function vision_mission_motto(): string
+{
+    $blocks = Page::many(['vision', 'mission']);
+    $motto = trim(setting('church_motto'));
+    $items = array_filter([
+        ['Our Vision', 'fa-eye', sanitize_html($blocks['vision']['content'] ?? '')],
+        ['Our Mission', 'fa-bullseye', sanitize_html($blocks['mission']['content'] ?? '')],
+        ['Our Motto', 'fa-quote-left', $motto === '' ? '' : '<p>' . e($motto) . '</p>'],
+    ], fn($i) => trim(strip_tags($i[2])) !== '');
+    if (!$items) {
+        return '';
+    }
+    $html = '<section class="section bg-navy" id="vision" aria-label="Our vision, mission and motto"><div class="container"><div class="row g-4 justify-content-center">';
+    foreach (array_values($items) as $i => [$label, $icon, $body]) {
+        $html .= '<div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="' . $i * 100 . '"><div class="vm-card h-100"><span class="vm-icon"><i class="fa-solid ' . $icon . '" aria-hidden="true"></i></span>'
+            . '<h2>' . e($label) . '</h2><div class="rich-text">' . $body . '</div></div></div>';
+    }
+    return $html . '</div></div></section>';
 }
 
 function date_chip(string $date): string

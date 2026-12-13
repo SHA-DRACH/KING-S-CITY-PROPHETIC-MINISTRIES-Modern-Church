@@ -248,6 +248,12 @@ class CrudController
     // -----------------------------------------------------------------
     //  Input collection & validation
     // -----------------------------------------------------------------
+    /** Validated input for a new record, for forms that live outside the admin area. */
+    public function validatedInput(): array
+    {
+        return $this->collect(null)[0];
+    }
+
     private function collect(?array $existing): array
     {
         $data = [];
@@ -257,7 +263,7 @@ class CrudController
 
         foreach ($this->d['fields'] as $name => $f) {
             $type = $f['type'] ?? 'text';
-            if ($type === 'static' || !empty($f['readonly']) || (isset($f['perm']) && !can($f['perm']))) {
+            if (in_array($type, ['static', 'heading', 'custom'], true) || !empty($f['readonly']) || (isset($f['perm']) && !can($f['perm']))) {
                 continue;
             }
             if (!empty($f['create_only']) && $existing) {
@@ -444,7 +450,7 @@ class CrudController
         if ($d['search'] || $d['filters']) {
             echo '<form class="toolbar card-lite" method="get" role="search">';
             if ($d['search']) {
-                echo '<div class="input-icon"><i class="fa-solid fa-magnifying-glass"></i><input type="search" name="q" class="form-control" placeholder="Search ' . e(strtolower($d['title'])) . '…" value="' . e($_GET['q'] ?? '') . '" aria-label="Search"></div>';
+                echo '<div class="input-icon"><i class="fa-solid fa-magnifying-glass"></i><input type="search" name="q" class="form-control" placeholder="' . e($d['search_hint'] ?? 'Search ' . strtolower($d['title']) . '…') . '" value="' . e($_GET['q'] ?? '') . '" aria-label="Search"></div>';
             }
             foreach ($d['filters'] as $col => $filter) {
                 $key = str_replace('.', '_', $col);

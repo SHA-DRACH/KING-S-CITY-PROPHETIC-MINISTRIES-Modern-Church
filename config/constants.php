@@ -71,6 +71,13 @@ const TESTIMONY_STATUSES = [
     'published' => 'Published',
 ];
 
+const MEMBER_STATUSES = [
+    'active'      => 'Active',
+    'inactive'    => 'Inactive',
+    'transferred' => 'Transferred',
+    'deceased'    => 'Deceased',
+];
+
 const GIVING_STATUSES = [
     'pending'   => 'Pending',
     'confirmed' => 'Confirmed',

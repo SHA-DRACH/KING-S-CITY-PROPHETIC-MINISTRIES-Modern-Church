@@ -12,7 +12,7 @@ $tabs = [
         'church_name'       => ['label' => 'Church Name', 'required' => true, 'max' => 150],
         'church_short_name' => ['label' => 'Short Name', 'max' => 60, 'col' => 6],
         'church_tagline'    => ['label' => 'Tagline', 'max' => 120, 'col' => 6],
-        'church_motto'      => ['label' => 'Motto', 'max' => 200, 'help' => 'Separate phrases with •'],
+        'church_motto'      => ['label' => 'Motto', 'max' => 200, 'help' => 'Separate phrases with •. Shown with the vision and mission on the Home and About pages.'],
         'footer_text'       => ['label' => 'Footer About Text', 'type' => 'textarea', 'rows' => 3],
         'logo'              => ['label' => 'Logo', 'type' => 'file', 'upload' => 'image', 'col' => 6],
         'favicon'           => ['label' => 'Favicon (square PNG)', 'type' => 'file', 'upload' => 'image', 'col' => 6],

@@ -97,6 +97,26 @@ class PublicFormController
         respond(true, 'Praise God! Your testimony has been received and will be reviewed before publishing.', 'testimonies.php', ['reset' => true]);
     }
 
+    /** Staff registering a member through a shared link (admin → Members → Registration Links). */
+    public static function member(): never
+    {
+        self::guard('member', 100);
+        $link = MemberLink::usable(post('token'));
+        if (!$link) {
+            respond(false, 'This registration link is no longer active. Please ask the church office for a new one.');
+        }
+        try {
+            $data = Member::prepare((new CrudController(['table' => 'members', 'title' => 'Members', 'perms' => [], 'fields' => Member::fields(true)]))->validatedInput());
+        } catch (ValidationError $e) {
+            self::fail($e->errors ?: ['form' => $e->getMessage()]);
+        }
+        $no = Member::register($data + ['link_id' => $link['id'], 'registered_by' => $link['staff_name']]);
+        $name = $data['first_name'] . ' ' . $data['last_name'];
+        log_activity('create', 'members', "Registered member $no: $name (link: {$link['staff_name']})");
+        $familyNo = $data['parent_id'] ? Member::find($data['parent_id'])['member_no'] : $no;
+        respond(true, "$name has been registered. Membership ID: $no", MemberLink::path($link['token']), ['reset' => true, 'family_no' => $familyNo]);
+    }
+
     public static function contact(): never
     {
         self::guard('contact');
