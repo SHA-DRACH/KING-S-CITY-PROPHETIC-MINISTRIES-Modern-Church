@@ -3,8 +3,8 @@ class Member extends Model
 {
     protected static string $table = 'members';
 
-    /** Columns the staff search looks in (members aliased as t). */
-    public const SEARCH = ['t.member_no', 'CONCAT_WS(" ", t.first_name, t.middle_name, t.last_name)', 'CONCAT(t.first_name, " ", t.last_name)', 'CONCAT(t.last_name, " ", t.first_name)'];
+    /** Titles and suffixes people type that are often not part of the saved name. */
+    private const NAME_EXTRAS = ['jr', 'junior', 'sr', 'senior', 'ii', 'iii', 'iv', 'mr', 'mrs', 'ms', 'miss', 'dr', 'rev', 'pastor', 'bro', 'brother', 'sis', 'sister'];
 
     private const GENDERS = ['male' => 'Male', 'female' => 'Female'];
     private const MARITAL = ['single' => 'Single', 'married' => 'Married', 'widowed' => 'Widowed', 'divorced' => 'Divorced', 'separated' => 'Separated'];
@@ -265,23 +265,49 @@ class Member extends Model
         }
     }
 
+    /** The words of a name search, without titles and suffixes such as "Jr" (unless nothing else was typed). */
+    public static function searchWords(string $q): array
+    {
+        $words = preg_split('/[\s,.]+/u', $q, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        return array_values(array_filter($words, fn($w) => !in_array(mb_strtolower($w), self::NAME_EXTRAS, true))) ?: $words;
+    }
+
+    /**
+     * [SQL condition, params] for a member search: a full ID, or the words of a name in any order.
+     * With three or more words, the first and last are enough, so a middle name that was not saved still finds the person.
+     * $partialId also matches part of an ID (staff only: it can list everyone).
+     */
+    public static function searchSql(string $q, string $alias, bool $partialId): array
+    {
+        if (preg_match('/^(?:KCPM-)?0*(\d{1,9})$/i', trim($q), $m)) {
+            return ["$alias.member_no = ?", [sprintf('KCPM-%04d', $m[1])]];
+        }
+        $like = fn(string $s) => '%' . addcslashes($s, '%_\\') . '%';
+        $name = "CONCAT_WS(' ', $alias.first_name, $alias.middle_name, $alias.last_name) LIKE ?";
+        $words = self::searchWords($q);
+        if (!$words) {
+            return ['0', []];
+        }
+        $sets = count($words) > 2 ? [$words, [$words[0], end($words)]] : [$words];
+        $where = $params = [];
+        foreach ($sets as $set) {
+            $where[] = '(' . implode(' AND ', array_fill(0, count($set), $name)) . ')';
+            array_push($params, ...array_map($like, $set));
+        }
+        if ($partialId) {
+            $where[] = "$alias.member_no LIKE ?";
+            $params[] = $like(trim($q));
+        }
+        return ['(' . implode(' OR ', $where) . ')', $params];
+    }
+
     /**
      * Find members by full ID, or by name with the words in any order.
      * $public leaves out children, anyone who may be one, and members who are not active.
      */
     public static function search(string $q, bool $public, int $limit): array
     {
-        $params = [];
-        if (preg_match('/^(?:KCPM-)?0*(\d{1,9})$/i', $q, $m)) {
-            $where = 'm.member_no = ?';
-            $params[] = sprintf('KCPM-%04d', $m[1]);
-        } else {
-            $where = '1';
-            foreach (preg_split('/\s+/', $q) as $word) {
-                $where .= ' AND CONCAT_WS(" ", m.first_name, m.middle_name, m.last_name) LIKE ?';
-                $params[] = '%' . addcslashes($word, '%_\\') . '%';
-            }
-        }
+        [$where, $params] = self::searchSql($q, 'm', !$public);
         if ($public) {
             $where .= " AND m.status = 'active' AND (m.date_of_birth <= ? OR (m.date_of_birth IS NULL AND m.parent_id IS NULL
                 AND COALESCE(d.name, '') NOT LIKE '%child%' AND COALESCE(d.name, '') NOT LIKE '%youth%'))";

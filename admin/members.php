@@ -15,7 +15,7 @@ $postedIds = fn(string $key) => can('members.edit') ? array_filter((array) ($_PO
     'select'      => 'SELECT t.*, CONCAT(t.first_name, " ", t.last_name) AS name, d.name AS department_name, ' . Member::tagSql('p1') . ' AS parent_no, ' . Member::tagSql('p2') . ' AS parent2_no,
         (SELECT COUNT(*) FROM members c WHERE c.parent_id = t.id OR c.parent2_id = t.id) AS children
         FROM members t LEFT JOIN departments d ON d.id = t.department_id LEFT JOIN members p1 ON p1.id = t.parent_id LEFT JOIN members p2 ON p2.id = t.parent2_id',
-    'search'      => Member::SEARCH,
+    'search'      => fn(string $q) => Member::searchSql($q, 't', true),
     'header_html' => function () {
         if (!can('members.export')) {
             return '';

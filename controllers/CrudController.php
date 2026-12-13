@@ -378,7 +378,11 @@ class CrudController
         $params = [];
         $where = ' WHERE 1' . $this->scopeSql($params);
         $q = trim((string) ($_GET['q'] ?? ''));
-        if ($q !== '' && $this->d['search']) {
+        if ($q !== '' && $this->d['search'] instanceof Closure) { // fn(string $q): [SQL condition, params]
+            [$sql, $values] = ($this->d['search'])($q);
+            $where .= " AND $sql";
+            array_push($params, ...$values);
+        } elseif ($q !== '' && $this->d['search']) {
             $where .= ' AND (' . implode(' OR ', array_map(fn($c) => "$c LIKE ?", $this->d['search'])) . ')';
             foreach ($this->d['search'] as $_) {
                 $params[] = "%$q%";

@@ -18,7 +18,7 @@ $results = [];
 $message = '';
 $key = 'member_search:' . client_ip();
 if ($q !== '') {
-    if (!preg_match('/^(KCPM-)?\d+$/i', $q) && mb_strlen($q) < 3) {
+    if (!preg_match('/^(KCPM-)?\d+$/i', $q) && mb_strlen(implode('', Member::searchWords($q))) < 3) {
         $message = 'Please type at least 3 letters of the name, or the full member ID.';
     } elseif (rate_limited($key, 30, 60)) { // stops the register being copied by repeated searches
         $message = 'You have searched many times recently. Please try again a little later.';

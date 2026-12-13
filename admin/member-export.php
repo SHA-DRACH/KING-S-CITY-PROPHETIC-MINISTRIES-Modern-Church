@@ -29,8 +29,8 @@ if ($linkId = query_int('link')) {
         $where .= ' AND t.department_id IN (' . implode(',', user_department_ids() ?: [0]) . ')';
     }
     if ($get('q') !== '') {
-        $where .= ' AND (' . implode(' OR ', array_map(fn($c) => "$c LIKE ?", Member::SEARCH)) . ')';
-        $params = array_fill(0, count(Member::SEARCH), '%' . $get('q') . '%');
+        [$sql, $params] = Member::searchSql($get('q'), 't', true);
+        $where .= " AND $sql";
     }
     foreach (['status', 'department_id'] as $filter) {
         if ($get($filter) !== '') {
