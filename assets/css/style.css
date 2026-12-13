@@ -671,3 +671,15 @@ main, .site-footer { overflow-x: clip; }
 /* ---------- Member registration form ---------- */
 .form-section { font-family: var(--font-head); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-dark); font-weight: 700; padding-top: 14px; border-top: 1px dashed var(--border); }
 .file-preview img { width: 130px; height: 130px; object-fit: cover; border-radius: 50%; border: 3px solid var(--gold); margin-bottom: 10px; }
+
+/* ---------- Homepage member search ---------- */
+.member-search { background: #fff; padding: 26px 0; box-shadow: var(--shadow); position: relative; }
+.member-search form { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; max-width: 860px; margin: 0 auto; }
+.member-search label { font-family: var(--font-head); font-weight: 800; color: var(--navy); margin: 0; }
+.member-search label i { color: var(--gold-dark); }
+.member-search .form-control { flex: 1 1 260px; width: auto; }
+.member-result { background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: var(--radius-sm); padding: 20px 24px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.member-result h2 { font-size: 1.25rem; margin-bottom: 10px; }
+.member-result dl { display: flex; flex-wrap: wrap; gap: 10px 40px; margin: 0; }
+.member-result dt { font-size: .78rem; font-weight: 600; color: var(--muted); }
+.member-result dd { margin: 0; font-weight: 600; color: var(--navy); }

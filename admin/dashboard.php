@@ -181,8 +181,11 @@ admin_header('Dashboard', 'dashboard');
         <?php foreach ($myLinks as $l): ?>
           <li class="py-2"><strong><?= e($l['department_names'] ?: 'Any department') ?></strong>
             <div class="small text-muted mb-2"><?= (int) $l['used'] ?> added<?= $l['max_members'] ? ' of ' . (int) $l['max_members'] : '' ?><?= $l['expires_at'] ? ' · valid until ' . e(format_date($l['expires_at'])) : '' ?></div>
+            <?php if (MemberLink::state($l) === 'active'): ?>
             <a class="btn btn-sm btn-gold mb-2" href="<?= e(url(MemberLink::path($l['token']))) ?>" target="_blank" rel="noopener"><i class="fa-solid fa-user-plus"></i> Open form</a>
-            <?= MemberLink::shareHtml($l) ?></li>
+            <?= MemberLink::shareHtml($l) ?>
+            <?php else: ?><p class="small mb-0">This link has reached its limit.</p><?php endif; ?>
+            <div class="mt-2"><?= Member::downloadButtons(['link' => $l['id']], 'Download list') ?></div></li>
         <?php endforeach; ?>
       </ul>
     </div>

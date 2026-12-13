@@ -67,7 +67,7 @@ create/edit (AJAX), delete confirmation, publish toggle, secure uploads and acti
 USER → ROLE → DEPARTMENT → ROLE PERMISSIONS (+ direct user grants − direct user revokes)
 ```
 
-* **Permissions** are granular (`sermons.create`, `events.publish`, `users.delete`, …), 68 in total.
+* **Permissions** are granular (`sermons.create`, `events.publish`, `users.delete`, …), 69 in total.
   Manage them in *Admin → Permissions* (role × permission matrix, click to toggle).
 * **Roles** carry default permissions and a **level**. Users can only manage users/roles *below* their own level.
 * **Direct user permissions**: on a user's page, tick/untick permissions. Differences from the role are
@@ -80,6 +80,10 @@ USER → ROLE → DEPARTMENT → ROLE PERMISSIONS (+ direct user grants − dire
   `includes/permissions.php`. Hidden buttons are cosmetic only.
 * **Publish gating**: users without `*.publish` can create content, but it is saved as *draft*.
 
+* **Member search on the website** (`member-search.php`): visitors see only the name, member ID and department of active adult
+  members, with a limit on repeated searches. Staff with `members.view` go to the full record.
+* **Membership list download**: Excel or CSV for staff with `members.export`. Staff with an assigned registration link download the
+  members of that link's departments from their dashboard. Every download is recorded in the activity log.
 * **Members** (`members.*`): staff with `members.view` search the register by membership ID or name. `members.share` lets an
   administrator create a registration link (*Admin → Members → Registration Links*), limit it to one or more departments, and assign
   it to a staff account (it then shows on their dashboard) or to someone without one. Children are members linked to one or two parents and are listed under them. A link can only add: it never shows existing members, and it can expire, be limited or be disabled.

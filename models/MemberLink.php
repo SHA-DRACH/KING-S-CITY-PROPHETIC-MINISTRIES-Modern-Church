@@ -38,10 +38,10 @@ class MemberLink extends Model
         return $link && self::state($link) === 'active' ? $link : null;
     }
 
-    /** Usable links assigned to a staff account, for their dashboard. */
+    /** Links assigned to a staff account, for their dashboard. A full link stays, so its list can still be downloaded. */
     public static function assignedTo(int $userId): array
     {
-        return array_filter(DB::all(self::SELECT . ' WHERE t.assigned_to = ? ORDER BY t.id DESC', [$userId]), fn($l) => self::state($l) === 'active');
+        return array_filter(DB::all(self::SELECT . ' WHERE t.assigned_to = ? ORDER BY t.id DESC', [$userId]), fn($l) => in_array(self::state($l), ['active', 'full'], true));
     }
 
     /** Departments this link is limited to, [id => name]; empty = any. */

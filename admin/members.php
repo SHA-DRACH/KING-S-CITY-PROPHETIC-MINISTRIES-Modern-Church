@@ -15,7 +15,14 @@ $postedIds = fn(string $key) => can('members.edit') ? array_filter((array) ($_PO
     'select'      => 'SELECT t.*, CONCAT(t.first_name, " ", t.last_name) AS name, d.name AS department_name, ' . Member::tagSql('p1') . ' AS parent_no, ' . Member::tagSql('p2') . ' AS parent2_no,
         (SELECT COUNT(*) FROM members c WHERE c.parent_id = t.id OR c.parent2_id = t.id) AS children
         FROM members t LEFT JOIN departments d ON d.id = t.department_id LEFT JOIN members p1 ON p1.id = t.parent_id LEFT JOIN members p2 ON p2.id = t.parent2_id',
-    'search'      => ['t.member_no', 'CONCAT_WS(" ", t.first_name, t.middle_name, t.last_name)', 'CONCAT(t.first_name, " ", t.last_name)', 'CONCAT(t.last_name, " ", t.first_name)'],
+    'search'      => Member::SEARCH,
+    'header_html' => function () {
+        if (!can('members.export')) {
+            return '';
+        }
+        $filters = array_filter(array_intersect_key($_GET, array_flip(['q', 'status', 'department_id'])), 'is_string');
+        return Member::downloadButtons($filters, array_filter($filters) ? 'Download these results' : 'Download full list');
+    },
     'search_hint' => 'Search by member ID or name…',
     'order'       => 'COALESCE(t.parent_id, t.id) DESC, t.parent_id IS NOT NULL, t.date_of_birth, t.id', // children directly under their parent
     'filters'     => [

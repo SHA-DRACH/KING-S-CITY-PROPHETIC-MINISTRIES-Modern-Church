@@ -173,6 +173,15 @@ function vision_mission_motto(): string
     return $html . '</div></div></section>';
 }
 
+/** "Find a Member" search bar (homepage and member-search.php). */
+function member_search_form(string $q = ''): string
+{
+    return '<section class="member-search" aria-label="Find a member"><div class="container"><form method="get" action="' . e(url('member-search.php')) . '" role="search">'
+        . '<label for="memberSearch"><i class="fa-solid fa-address-book" aria-hidden="true"></i> Find a Member</label>'
+        . '<input type="search" class="form-control" id="memberSearch" name="q" maxlength="100" required placeholder="Enter member ID or name…" value="' . e($q) . '">'
+        . '<button class="btn btn-navy" type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Search</button></form></div></section>';
+}
+
 function date_chip(string $date): string
 {
     return '<div class="date-chip" aria-hidden="true"><span>' . e(strtoupper(date('M', strtotime($date)))) . '</span><strong>' . e(date('d', strtotime($date))) . '</strong></div>';

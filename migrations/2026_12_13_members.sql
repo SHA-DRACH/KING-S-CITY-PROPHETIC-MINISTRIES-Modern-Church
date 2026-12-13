@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS members (
 INSERT IGNORE INTO permissions (name, label, module, is_critical) VALUES
  ('members.view','View & Search Members','Members',0),('members.create','Register Members','Members',0),
  ('members.edit','Edit Members','Members',0),('members.delete','Delete Members','Members',0),
- ('members.share','Create & Share Registration Links','Members',0);
+ ('members.share','Create & Share Registration Links','Members',0),('members.export','Download Membership List','Members',0);
 
 -- Administrator: everything. Senior Pastor: view. Admin Assistant: view, register, edit.
 INSERT IGNORE INTO role_permissions (role_id, permission_id)

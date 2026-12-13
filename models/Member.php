@@ -3,6 +3,9 @@ class Member extends Model
 {
     protected static string $table = 'members';
 
+    /** Columns the staff search looks in (members aliased as t). */
+    public const SEARCH = ['t.member_no', 'CONCAT_WS(" ", t.first_name, t.middle_name, t.last_name)', 'CONCAT(t.first_name, " ", t.last_name)', 'CONCAT(t.last_name, " ", t.first_name)'];
+
     private const GENDERS = ['male' => 'Male', 'female' => 'Female'];
     private const MARITAL = ['single' => 'Single', 'married' => 'Married', 'widowed' => 'Widowed', 'divorced' => 'Divorced', 'separated' => 'Separated'];
 
@@ -262,9 +265,44 @@ class Member extends Model
         }
     }
 
+    /**
+     * Find members by full ID, or by name with the words in any order.
+     * $public leaves out children, anyone who may be one, and members who are not active.
+     */
+    public static function search(string $q, bool $public, int $limit): array
+    {
+        $params = [];
+        if (preg_match('/^(?:KCPM-)?0*(\d{1,9})$/i', $q, $m)) {
+            $where = 'm.member_no = ?';
+            $params[] = sprintf('KCPM-%04d', $m[1]);
+        } else {
+            $where = '1';
+            foreach (preg_split('/\s+/', $q) as $word) {
+                $where .= ' AND CONCAT_WS(" ", m.first_name, m.middle_name, m.last_name) LIKE ?';
+                $params[] = '%' . addcslashes($word, '%_\\') . '%';
+            }
+        }
+        if ($public) {
+            $where .= " AND m.status = 'active' AND (m.date_of_birth <= ? OR (m.date_of_birth IS NULL AND m.parent_id IS NULL
+                AND COALESCE(d.name, '') NOT LIKE '%child%' AND COALESCE(d.name, '') NOT LIKE '%youth%'))";
+            $params[] = date('Y-m-d', strtotime('-18 years'));
+        }
+        return DB::all("SELECT m.*, d.name AS department_name FROM members m LEFT JOIN departments d ON d.id = m.department_id
+            WHERE $where ORDER BY m.first_name, m.last_name LIMIT $limit", $params);
+    }
+
     public static function children(int $id): array
     {
         return DB::all('SELECT * FROM members WHERE parent_id = ? OR parent2_id = ? ORDER BY date_of_birth IS NULL, date_of_birth, first_name', [$id, $id]);
+    }
+
+    /** Excel / CSV download buttons; $params go to admin/member-export.php. */
+    public static function downloadButtons(array $params, string $label): string
+    {
+        $link = fn(string $format) => e(url('admin/member-export.php?' . http_build_query($params + ['format' => $format])));
+        return '<div class="d-flex flex-wrap align-items-center gap-2 mb-3"><span class="small text-muted">' . e($label) . ':</span>'
+            . '<a class="btn btn-sm btn-light" href="' . $link('xlsx') . '"><i class="fa-solid fa-file-excel text-success"></i> Excel</a>'
+            . '<a class="btn btn-sm btn-light" href="' . $link('csv') . '"><i class="fa-solid fa-file-csv"></i> CSV</a></div>';
     }
 
     public static function fullName(array $m): string

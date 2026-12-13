@@ -55,6 +55,9 @@ require __DIR__ . '/includes/header.php';
   <a class="scroll-indicator" href="#welcome"><span class="mouse" aria-hidden="true"><span></span></span><span class="label">Scroll to explore</span></a>
 </section>
 
+<!-- ================= MEMBER SEARCH ================= -->
+<?= member_search_form() ?>
+
 <!-- ================= WELCOME ================= -->
 <section class="section welcome" id="welcome">
   <div class="container">

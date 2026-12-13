@@ -619,7 +619,7 @@ INSERT INTO permissions (name, label, module, is_critical) VALUES
  ('messages.view','View Contact Messages','Messages',0),('messages.delete','Delete Contact Messages','Messages',0),
  ('members.view','View & Search Members','Members',0),('members.create','Register Members','Members',0),
  ('members.edit','Edit Members','Members',0),('members.delete','Delete Members','Members',0),
- ('members.share','Create & Share Registration Links','Members',0),
+ ('members.share','Create & Share Registration Links','Members',0),('members.export','Download Membership List','Members',0),
  ('website_settings.view','View Website Settings','Website',0),('website_settings.edit','Edit Website Settings','Website',0),
  ('hero_video.view','View Hero Videos','Website',0),('hero_video.upload','Upload / Activate Hero Videos','Website',0),('hero_video.delete','Delete Hero Videos','Website',0),
  ('system_settings.edit','Edit System & Security Settings','System',1),
