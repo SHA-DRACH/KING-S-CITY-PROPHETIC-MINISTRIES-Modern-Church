@@ -273,6 +273,14 @@
     });
   }
 
+  /* Checkbox groups named "x[]": tick the ones listed in the record's comma-separated "x" */
+  document.addEventListener('crud:open', e => {
+    $$('[data-check-list]', e.target).forEach(list => {
+      const on = String(e.detail.record?.[list.dataset.checkList] ?? '').split(',');
+      $$('input', list).forEach(i => { i.checked = on.includes(i.value); });
+    });
+  });
+
   /* ---------- Generic CRUD (CrudController pages) ---------- */
   function initCrud() {
     const modalEl = $('#crudModal');
@@ -290,7 +298,7 @@
       form.reset(); clearErrors(form); resetPreviews();
       form.elements.id.value = '';
       $('#crudModalTitle').textContent = 'Add ' + singular;
-      form.dispatchEvent(new CustomEvent('crud:open', { detail: { id: '' } }));
+      form.dispatchEvent(new CustomEvent('crud:open', { bubbles: true, detail: { id: '' } }));
       modal.show();
     };
 
@@ -332,7 +340,7 @@
             form.querySelector(`[data-remove-for="${name}"]`)?.classList.remove('d-none');
           });
           $('#crudModalTitle').textContent = 'Edit ' + singular;
-          form.dispatchEvent(new CustomEvent('crud:open', { detail: { id: rec.id } }));
+          form.dispatchEvent(new CustomEvent('crud:open', { bubbles: true, detail: { id: rec.id, record: rec } }));
           modal.show();
         } catch (err) {
           toast('Could not load the record.', 'error');

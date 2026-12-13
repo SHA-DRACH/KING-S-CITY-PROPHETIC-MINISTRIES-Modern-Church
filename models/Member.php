@@ -9,10 +9,11 @@ class Member extends Model
     /**
      * Form fields, shared by the admin form and the shared-link form.
      * $viaLink leaves out what only the office should set (status, internal notes).
+     * $onlyDepartments ([id => name]) limits the department choice and makes it required.
      */
-    public static function fields(bool $viaLink = false): array
+    public static function fields(bool $viaLink = false, array $onlyDepartments = []): array
     {
-        $departments = fn() => array_column(
+        $departments = fn() => $onlyDepartments ?: array_column(
             $viaLink ? DB::all("SELECT id, name FROM departments WHERE status = 'active' ORDER BY sort_order, name") : Department::options(),
             'name', 'id'
         );
@@ -33,7 +34,8 @@ class Member extends Model
             'occupation'     => ['label' => 'Occupation', 'max' => 120, 'col' => 6],
 
             'h_family'       => ['type' => 'heading', 'label' => 'Department & Family'],
-            'department_id'  => ['label' => 'Department', 'type' => 'select', 'placeholder_option' => 'Not in a department yet', 'options' => $departments],
+            'department_id'  => ['label' => 'Department', 'type' => 'select', 'options' => $departments]
+                + ($onlyDepartments ? ['required' => true, 'placeholder_option' => count($onlyDepartments) > 1 ? 'Choose…' : ''] : ['placeholder_option' => 'Not in a department yet']),
             'parent_no'      => ['label' => 'Parent / Guardian (for a child)', 'default' => $viaLink ? '' : self::parentDefault()] + $parent,
             'parent2_no'     => ['label' => 'Second Parent (optional)'] + $parent,
 

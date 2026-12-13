@@ -81,8 +81,8 @@ USER → ROLE → DEPARTMENT → ROLE PERMISSIONS (+ direct user grants − dire
 * **Publish gating**: users without `*.publish` can create content, but it is saved as *draft*.
 
 * **Members** (`members.*`): staff with `members.view` search the register by membership ID or name. `members.share` lets an
-  administrator create a registration link (*Admin → Members → Registration Links*) so a staff member without an account can add
-  members. Children are members linked to one or two parents and are listed under them. A link can only add: it never shows existing members, and it can expire, be limited or be disabled.
+  administrator create a registration link (*Admin → Members → Registration Links*), limit it to one or more departments, and assign
+  it to a staff account (it then shows on their dashboard) or to someone without one. Children are members linked to one or two parents and are listed under them. A link can only add: it never shows existing members, and it can expire, be limited or be disabled.
 
 ## 4. Security
 

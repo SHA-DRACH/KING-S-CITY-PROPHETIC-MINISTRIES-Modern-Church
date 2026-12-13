@@ -62,6 +62,7 @@ $activity = can('activity_logs.view')
     ? DB::all('SELECT l.*, CONCAT(u.first_name, " ", u.last_name) AS user_name FROM activity_logs l LEFT JOIN users u ON u.id = l.user_id WHERE l.action NOT IN ("login_failed","access_denied") ORDER BY l.id DESC LIMIT 7')
     : DB::all('SELECT l.*, "You" AS user_name FROM activity_logs l WHERE l.user_id = ? ORDER BY l.id DESC LIMIT 7', [$user['id']]);
 $assignedPrayers = DB::all("SELECT id, name, request, status, created_at FROM prayer_requests WHERE assigned_to = ? AND status NOT IN ('answered','closed') ORDER BY created_at DESC LIMIT 5", [$user['id']]);
+$myLinks = MemberLink::assignedTo((int) $user['id']);
 $pendingTestimonies = can('testimonies.approve') ? DB::all("SELECT id, name, title, testimony FROM testimonies WHERE status = 'pending' ORDER BY created_at DESC LIMIT 4") : [];
 $myDepartments = $myDepts ? DB::all("SELECT d.*, (SELECT COUNT(*) FROM department_users du WHERE du.department_id = d.id) members,
     (SELECT COUNT(*) FROM events e WHERE e.department_id = d.id AND e.event_date >= CURDATE() AND e.status='published') upcoming
@@ -173,6 +174,19 @@ admin_header('Dashboard', 'dashboard');
   </div>
 
   <div class="col-xl-4">
+    <?php if ($myLinks): ?>
+    <div class="panel mb-4 accent-gold">
+      <h2 class="panel-title"><i class="fa-solid fa-address-card"></i> Register Members</h2>
+      <ul class="list-clean">
+        <?php foreach ($myLinks as $l): ?>
+          <li class="py-2"><strong><?= e($l['department_names'] ?: 'Any department') ?></strong>
+            <div class="small text-muted mb-2"><?= (int) $l['used'] ?> added<?= $l['max_members'] ? ' of ' . (int) $l['max_members'] : '' ?><?= $l['expires_at'] ? ' · valid until ' . e(format_date($l['expires_at'])) : '' ?></div>
+            <a class="btn btn-sm btn-gold mb-2" href="<?= e(url(MemberLink::path($l['token']))) ?>" target="_blank" rel="noopener"><i class="fa-solid fa-user-plus"></i> Open form</a>
+            <?= MemberLink::shareHtml($l) ?></li>
+        <?php endforeach; ?>
+      </ul>
+    </div>
+    <?php endif; ?>
     <?php if ($assignedPrayers): ?>
     <div class="panel mb-4 accent-gold">
       <h2 class="panel-title"><i class="fa-solid fa-hands-praying"></i> Assigned to You</h2>

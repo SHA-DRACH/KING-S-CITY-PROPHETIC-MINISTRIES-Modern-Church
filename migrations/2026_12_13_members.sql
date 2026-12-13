@@ -10,13 +10,24 @@ CREATE TABLE IF NOT EXISTS member_links (
   id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   token       CHAR(40) NOT NULL UNIQUE COMMENT 'Secret part of the shared URL',
   staff_name  VARCHAR(120) NOT NULL COMMENT 'Who the link was given to; recorded on every member they add',
+  assigned_to INT UNSIGNED NULL COMMENT 'Staff account the link is assigned to, if any',
   expires_at  DATE NULL COMMENT 'Last valid day; NULL = no expiry',
   max_members INT UNSIGNED NULL COMMENT 'NULL = unlimited',
   status      ENUM('active','disabled') NOT NULL DEFAULT 'active',
   created_by  INT UNSIGNED NULL,
   created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL,
   FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- Departments a link may register into; no rows = any department
+CREATE TABLE IF NOT EXISTS member_link_departments (
+  link_id       INT UNSIGNED NOT NULL,
+  department_id INT UNSIGNED NOT NULL,
+  PRIMARY KEY (link_id, department_id),
+  FOREIGN KEY (link_id) REFERENCES member_links(id) ON DELETE CASCADE,
+  FOREIGN KEY (department_id) REFERENCES departments(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS members (

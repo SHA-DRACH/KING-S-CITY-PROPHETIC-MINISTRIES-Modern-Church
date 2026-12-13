@@ -14,7 +14,7 @@ if (!$link) {
 
 $page = ['title' => 'Member Registration'];
 require __DIR__ . '/includes/header.php';
-echo page_banner('Member Registration', 'Add a new member to the church register');
+echo page_banner('Member Registration', $link['department_names'] ?: 'Add a new member to the church register');
 ?>
 <section class="section">
   <div class="container" style="max-width:960px">
@@ -24,7 +24,7 @@ echo page_banner('Member Registration', 'Add a new member to the church register
       <?= csrf_field() ?><?= honeypot_field() ?>
       <input type="hidden" name="token" value="<?= e($link['token']) ?>">
       <div class="row g-3">
-        <?php foreach (Member::fields(true) as $name => $f) {
+        <?php foreach (Member::fields(true, MemberLink::departments($link['id'])) as $name => $f) {
             $options = $f['options'] ?? [];
             echo form_field($name, $f + ['options_resolved' => is_callable($options) ? $options() : $options], old($name) ?: null);
         } ?>
