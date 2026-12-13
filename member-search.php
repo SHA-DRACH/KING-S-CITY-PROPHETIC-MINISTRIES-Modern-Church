@@ -30,7 +30,7 @@ if ($q !== '') {
 }
 $staffLink = 'admin/login.php?next=' . rawurlencode((string) parse_url(url('member-search.php'), PHP_URL_PATH) . '?q=' . rawurlencode($q));
 
-$page = ['title' => 'Find a Member'];
+$page = ['title' => 'Find a Member', 'nav' => 'members'];
 require __DIR__ . '/includes/header.php';
 echo page_banner('Find a Member', 'Search by member ID or name');
 echo member_search_form($q);

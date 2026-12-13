@@ -129,6 +129,8 @@ main, .site-footer { overflow-x: clip; }
 .nav-links a::after { content: ''; position: absolute; left: 11px; right: 11px; bottom: 2px; height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease); }
 .nav-links a:hover, .nav-links a.active { color: var(--gold); }
 .nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); }
+@media (min-width: 1200px) { .main-nav .container { max-width: 1560px; } .nav-links a, .main-nav .btn, .main-nav .brand-text { white-space: nowrap; } }
+@media (min-width: 1200px) and (max-width: 1439.98px) { .nav-links { gap: 0; } .nav-links a { font-size: .78rem; padding: 8px 6px; } .nav-links a::after { left: 6px; right: 6px; } }
 .menu-toggle { width: 46px; height: 46px; border-radius: 12px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .15); display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; }
 .menu-toggle span { width: 20px; height: 2px; background: #fff; border-radius: 2px; transition: transform .3s; }
 .menu-toggle span:nth-child(2) { width: 14px; margin-left: 6px; background: var(--gold); }

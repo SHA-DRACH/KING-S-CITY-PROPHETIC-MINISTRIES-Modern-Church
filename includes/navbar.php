@@ -9,6 +9,7 @@ $navItems = [
     'pastor'     => ['Our Pastor', 'pastor.php', 'fa-user-tie'],
     'give'       => ['Give', 'giving.php', 'fa-hand-holding-heart'],
     'gallery'    => ['Gallery', 'gallery.php', 'fa-images'],
+    'members'    => ['Find a Member', 'member-search.php', 'fa-address-book'],
     'prayer'     => ['Prayer', 'prayer.php', 'fa-hands-praying'],
     'contact'    => ['Contact', 'contact.php', 'fa-envelope'],
 ];
